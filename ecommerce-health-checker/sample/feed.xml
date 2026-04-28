@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Sample Product Feed</title>
+    <link>https://example.com</link>
+    <description>Feed prodotti di esempio</description>
+
+    <item>
+      <g:id>XML001</g:id>
+      <title>Zaino Urban 25L</title>
+      <description>Zaino urbano elegante con scomparto laptop fino a 15 pollici, tasche organizer e tracolla imbottita per un comfort quotidiano ottimale.</description>
+      <g:price>79.00 EUR</g:price>
+      <g:image_link>https://example.com/images/xml001.jpg</g:image_link>
+    </item>
+
+    <item>
+      <g:id>XML002</g:id>
+      <title>Polo Sportiva Uomo</title>
+      <description></description>
+      <g:price>39.90 EUR</g:price>
+      <g:image_link>https://example.com/images/xml002.jpg</g:image_link>
+    </item>
+
+    <item>
+      <g:id>XML003</g:id>
+      <title>Pantaloni Cargo Donna</title>
+      <description>Pantaloni cargo leggeri con tasconi laterali in cotone stretch, elastico in vita e gamba affusolata ideali per l'outdoor casual.</description>
+      <g:price>0 EUR</g:price>
+      <g:image_link></g:image_link>
+    </item>
+
+    <item>
+      <g:id>XML001</g:id>
+      <title>Zaino Urban 25L</title>
+      <description>Zaino urbano elegante con scomparto laptop fino a 15 pollici, tasche organizer e tracolla imbottita per un comfort quotidiano ottimale.</description>
+      <g:price>79.00 EUR</g:price>
+      <g:image_link>https://example.com/images/xml001.jpg</g:image_link>
+    </item>
+
+    <item>
+      <g:id>XML005</g:id>
+      <title>T-Shirt Tecnica Dry-Fit</title>
+      <description>T-shirt tecnica in tessuto traspirante Dry-Fit con protezione UV50+ ideale per running ciclismo e qualsiasi attività sportiva intensa.</description>
+      <g:price>29.90 EUR</g:price>
+      <g:image_link>https://example.com/images/xml005.jpg</g:image_link>
+    </item>
+
+  </channel>
+</rss>

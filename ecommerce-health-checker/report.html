@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Report — products</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; }
+    .header-meta { font-size: .85rem; color: #94a3b8; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .container { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+      padding: 28px 28px;
+      margin-bottom: 20px;
+    }
+    /* Score card */
+    .score-card {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .score-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 6px solid #22c55e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .score-number { font-size: 2.2rem; font-weight: 800; color: #0f172a; line-height: 1; }
+    .score-max { font-size: .75rem; color: #94a3b8; }
+    .score-info { flex: 1; min-width: 200px; }
+    .score-grade {
+      display: inline-block;
+      font-size: .8rem;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 20px;
+      background: #22c55e22;
+      color: #22c55e;
+      margin-bottom: 8px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .score-desc { font-size: .95rem; color: #475569; }
+    /* Pills */
+    .pills { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+    .pill {
+      flex: 1; min-width: 140px;
+      border-radius: 12px;
+      padding: 14px 18px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .pill-label { font-size: .75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: .04em; }
+    .pill-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .pill-value.red { color: #ef4444; }
+    .pill-value.green { color: #22c55e; }
+    .pill-value.grade { color: #22c55e; }
+    /* Issue blocks */
+    .issue-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 16px 0;
+      border-bottom: 1px solid #f1f5f9;
+      user-select: none;
+    }
+    .issue-header:first-child { padding-top: 0; }
+    .issue-icon { font-size: 1.25rem; width: 28px; text-align: center; flex-shrink: 0; }
+    .issue-label { flex: 1; font-weight: 600; font-size: .97rem; }
+    .badge {
+      font-size: .78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .badge-ok { background: #dcfce7; color: #16a34a; }
+    .badge-error { background: #fee2e2; color: #dc2626; }
+    .badge-warning { background: #fef9c3; color: #b45309; }
+    .chevron {
+      font-size: .85rem;
+      color: #94a3b8;
+      transition: transform .2s;
+      flex-shrink: 0;
+    }
+    .issue-header.open .chevron { transform: rotate(180deg); }
+    .issue-body { display: none; padding: 16px 0 4px; }
+    .issue-body.open { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    thead tr { background: #f8fafc; }
+    th {
+      text-align: left;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #64748b;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+    tr:hover td { background: #f8fafc; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: 'Courier New', monospace;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: .82rem;
+    }
+    footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: .82rem;
+      padding: 24px 0 32px;
+    }
+    footer a { color: #64748b; }
+    @media (max-width: 600px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .header-meta { align-items: flex-start; }
+      .score-card { flex-direction: column; align-items: center; text-align: center; }
+      .pills { flex-direction: column; }
+      .pill { min-width: unset; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>&#x1F6D2; E-Commerce Health Checker</h1>
+  <div class="header-meta">
+    <span>Feed: <strong>products</strong></span>
+    <span>27/04/2026 20:37</span>
+    <span>15 prodotti analizzati</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <div class="score-card">
+      <div class="score-circle">
+        <span class="score-number">91</span>
+        <span class="score-max">/100</span>
+      </div>
+      <div class="score-info">
+        <span class="score-grade">Eccellente</span>
+        <p class="score-desc">Il catalogo è in ottima salute.</p>
+      </div>
+    </div>
+    <div class="pills">
+      <div class="pill">
+        <div class="pill-label">Prodotti totali</div>
+        <div class="pill-value">15</div>
+      </div>
+      <div class="pill">
+        <div class="pill-label">Problemi trovati</div>
+        <div class="pill-value red">9</div>
+      </div>
+      <div class="pill">
+        <div class="pill-label">Prodotti OK</div>
+        <div class="pill-value green">8</div>
+      </div>
+      <div class="pill">
+        <div class="pill-label">Health Score</div>
+        <div class="pill-value grade">91%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+        <div class="issue-header">
+      <span class="issue-icon">📝</span>
+      <span class="issue-label">Descrizione mancante o troppo breve</span>
+      <span class="badge badge-warning">2</span>
+      <span class="chevron">&#9660;</span>
+    </div>
+      <div class="issue-body">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Prodotto</th>
+              <th>Problema</th>
+              <th style="text-align:right">Riga</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td><code>SKU004</code></td>
+            <td>Tenda Campeggio 2 Posti</td>
+            <td>Descrizione assente</td>
+            <td style="text-align:right;color:#94a3b8">5</td>
+          </tr>
+          <tr>
+            <td><code>SKU006</code></td>
+            <td>Guanti Sci Impermeabili</td>
+            <td>Descrizione assente</td>
+            <td style="text-align:right;color:#94a3b8">7</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    <div class="issue-header">
+      <span class="issue-icon">🖼️</span>
+      <span class="issue-label">Immagine mancante</span>
+      <span class="badge badge-error">1</span>
+      <span class="chevron">&#9660;</span>
+    </div>
+      <div class="issue-body">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Prodotto</th>
+              <th>Problema</th>
+              <th style="text-align:right">Riga</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td><code>SKU006</code></td>
+            <td>Guanti Sci Impermeabili</td>
+            <td>Nessuna immagine associata</td>
+            <td style="text-align:right;color:#94a3b8">7</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    <div class="issue-header">
+      <span class="issue-icon">🔑</span>
+      <span class="issue-label">SKU mancante</span>
+      <span class="badge badge-error">1</span>
+      <span class="chevron">&#9660;</span>
+    </div>
+      <div class="issue-body">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Prodotto</th>
+              <th>Problema</th>
+              <th style="text-align:right">Riga</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td><span style="color:#94a3b8">—</span></td>
+            <td>Cappello Invernale Lana</td>
+            <td>SKU/ID prodotto mancante</td>
+            <td style="text-align:right;color:#94a3b8">10</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    <div class="issue-header">
+      <span class="issue-icon">🏷️</span>
+      <span class="issue-label">Nome mancante</span>
+      <span class="badge badge-error">1</span>
+      <span class="chevron">&#9660;</span>
+    </div>
+      <div class="issue-body">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Prodotto</th>
+              <th>Problema</th>
+              <th style="text-align:right">Riga</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td><code>SKU010</code></td>
+            <td><span style="color:#94a3b8">—</span></td>
+            <td>Nome prodotto mancante</td>
+            <td style="text-align:right;color:#94a3b8">11</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    <div class="issue-header">
+      <span class="issue-icon">💰</span>
+      <span class="issue-label">Prezzo anomalo</span>
+      <span class="badge badge-warning">2</span>
+      <span class="chevron">&#9660;</span>
+    </div>
+      <div class="issue-body">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Prodotto</th>
+              <th>Problema</th>
+              <th style="text-align:right">Riga</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td><code>SKU013</code></td>
+            <td>Sandali Trekking Uomo</td>
+            <td>Prezzo zero o negativo (0)</td>
+            <td style="text-align:right;color:#94a3b8">15</td>
+          </tr>
+          <tr>
+            <td><code>SKU014</code></td>
+            <td>Coperta Termica Sopravvivenza</td>
+            <td>Prezzo anomalo: €99990.00 (mediana: €45.00)</td>
+            <td style="text-align:right;color:#94a3b8">16</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    <div class="issue-header">
+      <span class="issue-icon">🔁</span>
+      <span class="issue-label">Duplicati</span>
+      <span class="badge badge-warning">2</span>
+      <span class="chevron">&#9660;</span>
+    </div>
+      <div class="issue-body">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Prodotto</th>
+              <th>Problema</th>
+              <th style="text-align:right">Riga</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td><code>SKU011</code></td>
+            <td>Coltello Multiuso Outdoor</td>
+            <td>SKU duplicato (2 volte)</td>
+            <td style="text-align:right;color:#94a3b8">12, 14</td>
+          </tr>
+          <tr>
+            <td><code>SKU011</code></td>
+            <td>Coltello Multiuso Outdoor</td>
+            <td>Nome duplicato (2 prodotti)</td>
+            <td style="text-align:right;color:#94a3b8">12, 14</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+  </div>
+
+</div>
+
+<footer>
+  Generato da <a href="https://github.com/your-org/ecommerce-health-checker" target="_blank">E-Commerce Health Checker</a>
+</footer>
+
+<script>
+document.querySelectorAll('.issue-header').forEach(function(header) {
+  header.addEventListener('click', function() {
+    var body = this.nextElementSibling;
+    var isOpen = body && body.classList.contains('open');
+    if (body) body.classList.toggle('open', !isOpen);
+    this.classList.toggle('open', !isOpen);
+  });
+});
+</script>
+
+</body>
+</html>
